@@ -1,12 +1,9 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.RuleEngine = void 0;
-const url_1 = require("url");
-class RuleEngine {
+import { URL } from 'url';
+export class RuleEngine {
     static shouldFollow(url, baseUrl, options) {
         try {
-            const targetUrl = new url_1.URL(url);
-            const base = new url_1.URL(baseUrl);
+            const targetUrl = new URL(url);
+            const base = new URL(baseUrl);
             // 1. Domain Check
             const isSameDomain = targetUrl.hostname === base.hostname;
             const isSubdomain = targetUrl.hostname.endsWith(`.${base.hostname}`);
@@ -38,4 +35,3 @@ class RuleEngine {
         }
     }
 }
-exports.RuleEngine = RuleEngine;

@@ -1,0 +1,81 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+pnpm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.directory
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Turbo
+.turbo/
+
+# pnpm
+pnpm-lock.yaml (keep this one - it's at root)
+
+# Package manager
+package-lock.json
+yarn.lock
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Vite
+.vite/
+
+# Docker
+docker-compose.override.yml
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Evaluation/evals
+evals/
+
+# Specify workflow runs
+.specify/workflows/runs/
+
+# Agent directories
+.agents/
+
+# Mock/test files
+mock-site.log
+test-fetch.mjs
+test-site.mjs
+check-results.mjs
+api.log
+worker.log
+
+# Validation reports (generated)
+VALIDATION_REPORT.md
+IMPLEMENTATION_GAPS.md
+REMAINING_GAPS.md

@@ -1,42 +1,9 @@
-"use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.LinkExtractor = void 0;
-const cheerio = __importStar(require("cheerio"));
-const url_1 = require("url");
-class LinkExtractor {
+import * as cheerio from 'cheerio';
+import { URL } from 'url';
+export class LinkExtractor {
+    /**
+     * Extracts and normalizes links from HTML content.
+     */
     static extract(html, baseUrl) {
         const $ = cheerio.load(html);
         const links = new Set();
@@ -44,10 +11,10 @@ class LinkExtractor {
             const href = $(element).attr('href');
             if (href) {
                 try {
-                    const resolvedUrl = new url_1.URL(href, baseUrl);
-                    // Remove hash
-                    resolvedUrl.hash = '';
-                    links.add(resolvedUrl.toString());
+                    const normalized = this.normalizeUrl(href, baseUrl);
+                    if (normalized) {
+                        links.add(normalized);
+                    }
                 }
                 catch (e) {
                     // Ignore invalid URLs
@@ -56,5 +23,30 @@ class LinkExtractor {
         });
         return Array.from(links);
     }
+    /**
+     * Normalizes a URL: resolves relative paths, removes hashes,
+     * strips trailing slashes, and sorts query parameters.
+     */
+    static normalizeUrl(href, baseUrl) {
+        try {
+            const url = new URL(href, baseUrl);
+            // 1. Only follow http/https
+            if (!['http:', 'https:'].includes(url.protocol))
+                return null;
+            // 2. Normalize Host (Lowercase)
+            url.hostname = url.hostname.toLowerCase();
+            // 3. Remove Hash
+            url.hash = '';
+            // 4. Sort Query Params for consistency
+            url.searchParams.sort();
+            // 5. Remove trailing slash from pathname
+            if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
+                url.pathname = url.pathname.slice(0, -1);
+            }
+            return url.toString();
+        }
+        catch (e) {
+            return null;
+        }
+    }
 }
-exports.LinkExtractor = LinkExtractor;

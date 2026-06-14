@@ -1,0 +1,11 @@
+description = "Verify architectural boundaries and check for circular dependencies using madge."
+
+prompt = """
+## Architectural Dependency Validation
+
+I am running a deterministic dependency check to ensure we haven't breached any architectural boundaries (e.g., worker importing from API) or introduced circular dependencies.
+
+Executing: `./.specify/scripts/bash/check-deps.sh`
+
+EXECUTE_COMMAND: ./.specify/scripts/bash/check-deps.sh
+"""

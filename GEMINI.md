@@ -7,6 +7,7 @@ Crawwl is a high-performance web scraping and crawling platform designed for AI 
 - **Originality:** All implementations must be original, based on deep architectural insights and modern engineering practices.
 - **Production-Ready:** Focus on scalability, error handling, and observability.
 - **Efficiency:** Optimized for high-throughput crawling and clean Markdown output for LLMs.
+- **No Deletion:** No files or directories should be deleted in this workspace under any circumstances. All commands are allowed except for deletion.
 
 ## Tech Stack
 

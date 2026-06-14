@@ -4,3 +4,6 @@ export * from './filter.js';
 export * from './robots.js';
 export * from './state.js';
 export * from './service.js';
+export * from './sitemap/parser.js';
+export * from './sitemap/discovery.js';
+export * from './sitemap/service.js';

@@ -1,5 +1,5 @@
-import * as cheerio from 'cheerio';
 import TurndownService from 'turndown';
+import { HtmlMinimizer } from '../utils/minimizer.js';
 
 export class MarkdownTransformer {
   private turndown: TurndownService;
@@ -8,25 +8,18 @@ export class MarkdownTransformer {
     this.turndown = new TurndownService({
       headingStyle: 'atx',
       codeBlockStyle: 'fenced',
+      emDelimiter: '_',
+    });
+
+    // Custom rules for turndown if needed
+    this.turndown.addRule('remove-images', {
+      filter: ['img'],
+      replacement: () => ''
     });
   }
 
   public transform(html: string): string {
-    const $ = cheerio.load(html);
-
-    // Noise Cancellation: Remove common non-content elements
-    const elementsToRemove = [
-      'nav', 'header', 'footer', 'aside', 'script', 'style', 'iframe', 'noscript',
-      '.ads', '.advertisement', '.social-share', '.menu', '.sidebar'
-    ];
-    
-    elementsToRemove.forEach(selector => $(selector).remove());
-
-    // Clean up empty links or divs that might clutter the output
-    $('a:empty').remove();
-    $('div:empty').remove();
-
-    const cleanedHtml = $('body').html() || html;
+    const cleanedHtml = HtmlMinimizer.minimize(html);
     return this.turndown.turndown(cleanedHtml);
   }
 }

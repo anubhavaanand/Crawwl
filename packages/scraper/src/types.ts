@@ -10,6 +10,8 @@ export const ScrapeOptionsSchema = z.object({
   mobile: z.boolean().optional().default(false),
   skipTlsVerification: z.boolean().optional().default(true),
   proxy: z.enum(['none', 'auto', 'stealth']).optional().default('auto'),
+  extractionSchema: z.record(z.any()).optional(), // JSON Schema for AI
+  extractionDescription: z.string().optional(), // Hint for the LLM
 });
 
 export type ScrapeOptions = z.infer<typeof ScrapeOptionsSchema>;
@@ -21,6 +23,8 @@ export interface ScrapeResult {
   markdown?: string;
   html?: string;
   rawHtml?: string;
+  json?: Record<string, any>;
+  extraction?: any; // Result of LLM structured extraction
   screenshot?: string;
   error?: string;
   metadata: Record<string, any>;

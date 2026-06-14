@@ -247,3 +247,8 @@ After reporting, check if `.specify/extensions.yml` exists in the project root.
 ## Context
 
 {{args}}"""
+
+[tools]
+execute_analysis = "specify workflow run speckit"
+"speckit.git.feature" = "specify workflow run speckit"
+"speckit.git.commit" = "specify workflow run speckit"

@@ -12,9 +12,14 @@
   },
   "packageManager": "pnpm@9.0.0",
   "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/supertest": "^7.2.0",
     "eslint": "^8.57.0",
+    "express": "^4.19.2",
     "prettier": "^3.2.5",
-    "typescript": "^5.4.5"
+    "supertest": "^7.2.2",
+    "typescript": "^5.4.5",
+    "vitest": "^4.1.6"
   },
   "dependencies": {
     "axios": "^1.6.8",

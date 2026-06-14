@@ -1,5 +1,12 @@
-import { chromium, Browser, Page } from 'playwright';
+import { chromium } from 'playwright-extra';
+import StealthPlugin from 'puppeteer-extra-plugin-stealth';
+import { Browser, BrowserContextOptions } from 'playwright';
 import { IScraperEngine, ScrapeOptions, ScrapeResult } from '../types.js';
+import { UserAgentManager } from '../providers/user-agent.js';
+import { ProxyManager } from '../providers/proxy.js';
+
+// Add stealth plugin
+chromium.use(StealthPlugin());
 
 export class PlaywrightEngine implements IScraperEngine {
   name = 'playwright';
@@ -7,13 +14,37 @@ export class PlaywrightEngine implements IScraperEngine {
   async scrape(options: ScrapeOptions): Promise<ScrapeResult> {
     let browser: Browser | null = null;
     try {
-      browser = await chromium.launch({ headless: true });
-      const context = await browser.newContext({
-        userAgent: options.mobile 
-          ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.2 Mobile/15E148 Safari/604.1'
-          : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      // Launch with stealth enabled via playwright-extra
+      browser = await chromium.launch({ 
+        headless: true,
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-blink-features=AutomationControlled',
+        ]
       });
+      
+      const userAgent = options.mobile 
+        ? UserAgentManager.getMobile() 
+        : UserAgentManager.getRandom();
 
+      const contextOptions: BrowserContextOptions = {
+        userAgent,
+        viewport: options.mobile ? { width: 375, height: 667 } : { width: 1280, height: 720 },
+      };
+
+      // Handle Proxy Rotation
+      const proxyUrl = ProxyManager.getNext();
+      if (options.proxy !== 'none' && proxyUrl) {
+        contextOptions.proxy = { server: proxyUrl };
+      }
+
+      // Handle TLS Verification bypass
+      if (options.skipTlsVerification) {
+        contextOptions.ignoreHTTPSErrors = true;
+      }
+
+      const context = await browser.newContext(contextOptions);
       const page = await context.newPage();
       
       const response = await page.goto(options.url, {

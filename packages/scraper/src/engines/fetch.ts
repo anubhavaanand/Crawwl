@@ -1,20 +1,47 @@
 import { IScraperEngine, ScrapeOptions, ScrapeResult } from '../types.js';
-import axios from 'axios';
+import axios, { AxiosRequestConfig } from 'axios';
+import { HttpProxyAgent } from 'http-proxy-agent';
+import { HttpsProxyAgent } from 'https-proxy-agent';
+import { Agent as HttpAgent } from 'http';
+import { Agent as HttpsAgent } from 'https';
+import { UserAgentManager } from '../providers/user-agent.js';
+import { ProxyManager } from '../providers/proxy.js';
 
 export class FetchEngine implements IScraperEngine {
   name = 'fetch';
 
   async scrape(options: ScrapeOptions): Promise<ScrapeResult> {
     try {
-      const response = await axios.get(options.url, {
+      const userAgent = options.mobile 
+        ? UserAgentManager.getMobile() 
+        : UserAgentManager.getRandom();
+
+      const config: AxiosRequestConfig = {
         timeout: options.timeout,
         validateStatus: () => true,
         headers: {
-          'User-Agent': options.mobile 
-            ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.2 Mobile/15E148 Safari/604.1'
-            : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          'User-Agent': userAgent,
         }
-      });
+      };
+
+      // Handle TLS Verification
+      if (options.skipTlsVerification) {
+        config.httpsAgent = new HttpsAgent({ rejectUnauthorized: false });
+      }
+
+      // Handle Proxy Rotation
+      const proxyUrl = ProxyManager.getNext();
+      if (options.proxy !== 'none' && proxyUrl) {
+        const httpAgent = new HttpProxyAgent(proxyUrl);
+        const httpsAgent = options.skipTlsVerification 
+          ? new HttpsProxyAgent(proxyUrl, { rejectUnauthorized: false })
+          : new HttpsProxyAgent(proxyUrl);
+        
+        config.httpAgent = httpAgent;
+        config.httpsAgent = httpsAgent;
+      }
+
+      const response = await axios.get(options.url, config);
 
       return {
         success: response.status >= 200 && response.status < 300,

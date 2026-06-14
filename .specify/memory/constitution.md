@@ -22,6 +22,9 @@ All major features must follow the SDD workflow:
 4. **Tasks:** Actionable steps.
 5. **Implement:** Code.
 
+### VI. Safety & Integrity: No Deletion
+Under no circumstances shall files or directories be deleted within this workspace. All development and operational commands are permitted, provided they do not involve the removal of existing project artifacts.
+
 ## Technology Stack
 - **Language:** TypeScript (Node.js)
 - **Framework:** Express.js
